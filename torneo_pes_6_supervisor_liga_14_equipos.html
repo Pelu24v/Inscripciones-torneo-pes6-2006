@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PES 6 World Tour 2006 | Torneo Oficial 14 Equipos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Oswald y Chakra Petch para estética PS2 / PES 6 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@300;400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                        pes: ['"Chakra Petch"', 'sans-serif'],
+                    },
+                    colors: {
+                        pes: {
+                            950: '#040918',
+                            900: '#091432',
+                            800: '#102252',
+                            700: '#19357a',
+                            accent: '#ff6b00',
+                            cyan: '#00d2ff',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estética clásica de menú PS2 / Pro Evolution Soccer 6 */
+        body {
+            background-color: #040918;
+            background-image: 
+                radial-gradient(ellipse at 50% -10%, rgba(0, 114, 255, 0.28) 0%, rgba(4, 9, 24, 0.96) 70%),
+                linear-gradient(135deg, rgba(255, 107, 0, 0.04) 0%, transparent 45%),
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 4px);
+        }
+
+        .pes-panel {
+            background: linear-gradient(160deg, rgba(16, 34, 82, 0.88) 0%, rgba(9, 20, 50, 0.95) 100%);
+            border: 1px solid rgba(56, 118, 255, 0.28);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .pes-glow-btn {
+            background: linear-gradient(90deg, #ff6b00 0%, #ff9900 100%);
+            box-shadow: 0 4px 18px rgba(255, 107, 0, 0.35);
+        }
+        .pes-glow-btn:hover {
+            background: linear-gradient(90deg, #ff7b1c 0%, #ffaa2b 100%);
+            box-shadow: 0 6px 24px rgba(255, 107, 0, 0.5);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-card {
+            animation: slideIn 0.28s ease-out forwards;
+        }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #040918; }
+        ::-webkit-scrollbar-thumb { background: #19357a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff6b00; }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col antialiased selection:bg-pes-accent selection:text-white">
+
+    <!-- Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Modal de Confirmación -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="pes-panel rounded-2xl max-w-md w-full p-6">
+            <div class="flex items-center gap-3 text-pes-accent mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                <h3 id="modal-title" class="font-pes text-xl font-bold uppercase tracking-wide text-white">Confirmar Acción</h3>
+            </div>
+            <p id="modal-message" class="text-slate-300 text-sm leading-relaxed mb-6">¿Estás seguro?</p>
+            <div class="flex justify-end gap-3">
+                <button id="modal-cancel" class="px-4 py-2 rounded-xl bg-pes-800 hover:bg-pes-700 text-slate-200 text-sm font-medium transition">Cancelar</button>
+                <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Acceso Supervisor (PIN) -->
+    <div id="supervisor-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="pes-panel rounded-2xl max-w-md w-full p-6 border-pes-accent/50">
+            <div class="flex items-center justify-between border-b border-pes-700/70 pb-4 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-pes-accent/20 border border-pes-accent/50 flex items-center justify-center text-pes-accent">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-pes text-xl font-bold uppercase text-white">Acceso Supervisor</h3>
+                        <p class="text-xs text-slate-400">Control total del Torneo PES 6</p>
+                    </div>
+                </div>
+                <button onclick="closeSupervisorModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <form id="supervisor-login-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                        Ingresa tu PIN de Supervisor
+                    </label>
+                    <input type="password" id="supervisor-pin-input" maxlength="12" required placeholder="Ingresa código PIN"
+                        class="w-full px-4 py-3 bg-pes-950 border border-pes-700 rounded-xl text-center font-pes text-xl tracking-[0.35em] text-white focus:outline-none focus:border-pes-accent">
+                    <p class="text-[11px] text-slate-400 mt-2 flex items-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-pes-cyan"></i>
+                        <span>Acceso protegido para el Supervisor del torneo (PIN: <strong class="text-gold-400">1610</strong>).</span>
+                    </p>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl pes-glow-btn text-white font-pes font-bold uppercase tracking-wider text-sm transition">
+                    Desbloquear Panel Supervisor
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Compartir con Amigos (Enlace Snapshot / Código) -->
+    <div id="share-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="pes-panel rounded-2xl max-w-lg w-full p-6">
+            <div class="flex items-center justify-between border-b border-pes-700/70 pb-4 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="share-2" class="w-5 h-5 text-pes-cyan"></i>
+                    <h3 class="font-pes text-xl font-bold uppercase text-white">Compartir Torneo con Amigos</h3>
+                </div>
+                <button onclick="closeShareModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="space-y-4 text-sm text-slate-300">
+                <p class="text-xs leading-relaxed text-slate-300">
+                    Copia este <strong>Enlace Oficial del Torneo</strong> y mándalo por WhatsApp o Discord. Cuando tus amigos lo abran, verán exactamente los equipos asignados, las tablas de grupos y las llaves de PES 6 en modo solo lectura:
+                </p>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-pes-cyan mb-1">Enlace directo con datos del torneo</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="share-url-input" readonly
+                            class="w-full px-3 py-2 bg-pes-950 border border-pes-700 rounded-xl text-xs text-slate-300 font-mono focus:outline-none">
+                        <button onclick="copyShareUrl()" class="px-4 py-2 rounded-xl pes-glow-btn text-white font-semibold text-xs whitespace-nowrap flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-pes-800 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs text-slate-400">También puedes respaldar o importar archivo:</span>
+                    <div class="flex gap-2">
+                        <button onclick="exportToJSON()" class="px-3 py-1.5 rounded-lg bg-pes-800 hover:bg-pes-700 text-xs text-white flex items-center gap-1">
+                            <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i> Descargar JSON
+                        </button>
+                        <label class="px-3 py-1.5 rounded-lg bg-pes-800 hover:bg-pes-700 text-xs text-white flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="upload" class="w-3.5 h-3.5 text-gold-400"></i> Cargar JSON
+                            <input type="file" accept=".json" onchange="importFromJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ajustes de Supervisor -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="pes-panel rounded-2xl max-w-md w-full p-6">
+            <div class="flex items-center justify-between border-b border-pes-700/70 pb-4 mb-4">
+                <h3 class="font-pes text-xl font-bold uppercase text-white flex items-center gap-2">
+                    <i data-lucide="settings" class="w-5 h-5 text-pes-accent"></i> Ajustes de Supervisor
+                </h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Nombre del Torneo PES 6</label>
+                    <input type="text" id="setting-tournament-name" class="w-full px-3.5 py-2 bg-pes-950 border border-pes-700 rounded-xl text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Cantidad de Cupos del Torneo (Mín. 2 - Máx. 14)</label>
+                    <select id="setting-max-teams" class="w-full px-3.5 py-2 bg-pes-950 border border-pes-700 rounded-xl text-sm text-white">
+                        <option value="2">2 Jugadores (Final Directa)</option>
+                        <option value="3">3 Jugadores (Grupo Único → Final)</option>
+                        <option value="4">4 Jugadores (Grupo Único → Final)</option>
+                        <option value="5">5 Jugadores (Grupo Único → Final)</option>
+                        <option value="6">6 Jugadores (Grupo Único → Semis y Final)</option>
+                        <option value="7">7 Jugadores (Grupo Único → Semis y Final)</option>
+                        <option value="8">8 Jugadores (2 Grupos de 4 → Cuartos, Semis y Final)</option>
+                        <option value="9">9 Jugadores (2 Grupos: 5 y 4 → Cuartos, Semis y Final)</option>
+                        <option value="10">10 Jugadores (2 Grupos de 5 → Cuartos, Semis y Final)</option>
+                        <option value="11">11 Jugadores (2 Grupos: 6 y 5 → Cuartos, Semis y Final)</option>
+                        <option value="12">12 Jugadores (2 Grupos de 6 → Cuartos, Semis y Final)</option>
+                        <option value="13">13 Jugadores (2 Grupos: 7 y 6 → Cuartos, Semis y Final)</option>
+                        <option value="14" selected>14 Jugadores (2 Grupos de 7 → Cuartos, Semis y Final)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Cambiar PIN de Supervisor</label>
+                    <input type="text" id="setting-new-pin" maxlength="12" placeholder="Nuevo PIN (actual: 1610)" class="w-full px-3.5 py-2 bg-pes-950 border border-pes-700 rounded-xl text-sm text-white">
+                </div>
+                <label class="flex items-center justify-between p-3 rounded-xl bg-pes-950 border border-pes-800 cursor-pointer">
+                    <div>
+                        <span class="block text-xs font-semibold text-white">Permitir auto-solicitud de amigos</span>
+                        <span class="block text-[11px] text-slate-400">Tus amigos envían su equipo y tú lo apruebas</span>
+                    </div>
+                    <input type="checkbox" id="setting-allow-friend-requests" class="w-4 h-4 accent-pes-accent">
+                </label>
+                <button onclick="saveSupervisorSettings()" class="w-full py-2.5 rounded-xl pes-glow-btn text-white font-pes font-bold uppercase text-sm">
+                    Guardar Configuración
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER PRINCIPAL ESTILO PES 6 -->
+    <header class="border-b border-pes-700/60 bg-pes-950/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row items-center justify-between gap-3.5">
+            <!-- Logo / Título -->
+            <div class="flex items-center gap-3.5 w-full lg:w-auto justify-between lg:justify-start">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-pes-accent via-amber-500 to-yellow-300 p-0.5 shadow-lg shadow-pes-accent/30 flex-shrink-0">
+                        <div class="w-full h-full bg-pes-950 rounded-[10px] flex flex-col items-center justify-center leading-none">
+                            <span class="font-pes font-bold text-xs text-pes-accent tracking-tighter">PES</span>
+                            <span class="font-pes font-bold text-lg text-white -mt-0.5">6</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="role-badge" class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-pes-cyan/15 text-pes-cyan border border-pes-cyan/40 rounded-full">
+                                Vista Amigos • Solo Lectura
+                            </span>
+                            <span class="text-[11px] text-slate-400 hidden sm:inline">PS2 / PC Classic 2006</span>
+                        </div>
+                        <h1 id="header-tournament-title" class="font-pes text-xl sm:text-2xl font-bold tracking-wide text-white uppercase">
+                            Copa Amigos <span class="text-pes-accent">PES 6</span>
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Botón móvil rápido de Supervisor -->
+                <button id="mobile-auth-btn" onclick="toggleSupervisorAuth()" class="lg:hidden px-3 py-2 rounded-xl bg-pes-800 border border-pes-700 text-xs font-semibold text-gold-400 flex items-center gap-1.5">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Supervisor</span>
+                </button>
+            </div>
+
+            <!-- Navegación y Controles de Rol -->
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between lg:justify-end">
+                <!-- Selector de Pestaña Principal -->
+                <div class="flex bg-pes-900 p-1 rounded-xl border border-pes-700/80">
+                    <button id="tab-inscriptions-btn" onclick="switchMainTab('inscriptions')"
+                        class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-pes font-bold uppercase tracking-wide transition bg-pes-accent text-white shadow">
+                        1. Inscripciones (<span id="tab-max-teams-label">14</span>)
+                    </button>
+                    <button id="tab-tournament-btn" onclick="switchMainTab('tournament')"
+                        class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-pes font-bold uppercase tracking-wide transition text-slate-300 hover:text-white flex items-center gap-1.5">
+                        <i data-lucide="trophy" class="w-3.5 h-3.5 text-gold-400"></i>
+                        <span>2. Torneo & Llaves</span>
+                    </button>
+                </div>
+
+                <!-- Botón Compartir -->
+                <button onclick="openShareModal()" class="px-3 py-2 rounded-xl bg-pes-800 hover:bg-pes-700 border border-pes-cyan/40 text-pes-cyan text-xs font-semibold flex items-center gap-1.5 transition" title="Generar enlace para tus amigos">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                    <span>Compartir</span>
+                </button>
+
+                <!-- Botones Supervisor Desktop -->
+                <div id="supervisor-controls-header" class="hidden lg:flex items-center gap-2">
+                    <button id="desktop-auth-btn" onclick="toggleSupervisorAuth()" class="px-3.5 py-2 rounded-xl bg-pes-800 hover:bg-pes-700 border border-gold-500/40 text-gold-400 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                        <span id="desktop-auth-text">Acceso Supervisor</span>
+                    </button>
+                    <button id="settings-header-btn" onclick="openSettingsModal()" class="hidden p-2 rounded-xl bg-pes-800 hover:bg-pes-700 border border-pes-700 text-slate-300" title="Ajustes Supervisor">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Barra de Progreso Oficial de los Cupos -->
+        <div class="bg-pes-900/90 border-t border-pes-800/80 px-4 py-2">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="font-pes font-bold uppercase text-gold-400 tracking-wider">Cupo Oficial PES 6:</span>
+                    <span id="quota-text" class="font-semibold text-white">0 / 14 Equipos Confirmados</span>
+                    <span class="text-[11px] text-slate-400">(Mínimo 2 para iniciar)</span>
+                    <span id="pending-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold">
+                        0 pendientes de aprobar
+                    </span>
+                </div>
+            <div id="supervisor-quick-actions" class="hidden flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 bg-pes-950 border border-pes-700 rounded-xl px-2.5 py-1.5">
+                    <label for="quick-max-teams" class="text-[11px] font-bold uppercase text-slate-300">Cupos:</label>
+                    <select id="quick-max-teams" onchange="changeMaxTeams(this.value)" class="bg-transparent text-xs font-pes font-bold text-gold-400 focus:outline-none cursor-pointer">
+                        <option value="2" class="bg-pes-950">2</option>
+                        <option value="3" class="bg-pes-950">3</option>
+                        <option value="4" class="bg-pes-950">4</option>
+                        <option value="5" class="bg-pes-950">5</option>
+                        <option value="6" class="bg-pes-950">6</option>
+                        <option value="7" class="bg-pes-950">7</option>
+                        <option value="8" class="bg-pes-950">8</option>
+                        <option value="9" class="bg-pes-950">9</option>
+                        <option value="10" class="bg-pes-950">10</option>
+                        <option value="11" class="bg-pes-950">11</option>
+                        <option value="12" class="bg-pes-950">12</option>
+                        <option value="13" class="bg-pes-950">13</option>
+                        <option value="14" selected class="bg-pes-950">14</option>
+                    </select>
+                </div>
+                <button onclick="startWithCurrentPlayers()" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition" title="Ajusta los cupos a los inscritos actuales (mín. 2) y sortea">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i> Iniciar con Inscritos Actuales
+                </button>
+                <button onclick="switchMainTab('tournament')" class="px-3.5 py-2 rounded-xl pes-glow-btn text-white text-xs font-pes font-bold uppercase flex items-center gap-1.5 transition">
+                    <i data-lucide="swords" class="w-3.5 h-3.5"></i> Ir al Sorteo
+                </button>
+            </div>
+        </div>
+
+        <!-- Filtros rápidos por las 4 Ligas del 2006 -->
+        <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div onclick="setLeagueFilter('all')" class="cursor-pointer pes-panel hover:border-pes-accent/60 rounded-2xl p-3.5 transition">
+                <span class="text-[11px] font-bold uppercase text-pes-accent">Todos los Clubes</span>
+                <div class="flex items-baseline justify-between mt-1">
+                    <span id="stat-total" class="font-pes text-2xl font-bold text-white">0</span>
+                    <span id="stat-max-label" class="text-[11px] text-slate-400">de 14 cupos</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================== -->
+    <!-- SECCIÓN 1: INSCRIPCIONES Y SELECCIÓN DE EQUIPOS 2006                      -->
+    <!-- ======================================================================== -->
+    <main id="section-inscriptions" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Banner Informativo según el Rol Activo -->
+        <div id="role-banner" class="pes-panel rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-l-pes-cyan">
+            <div class="flex items-start gap-3">
+                <div class="p-2 rounded-xl bg-pes-cyan/15 text-pes-cyan mt-0.5">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 id="banner-title" class="font-pes font-bold text-base uppercase text-white">Modo Amigos / Participantes</h2>
+                    <p id="banner-desc" class="text-xs text-slate-300 mt-0.5">
+                        Consulta los equipos elegidos por cada amigo para el torneo de PES 6. Puedes buscar tu apodo o enviar tu solicitud de equipo si está habilitado.
+                    </p>
+                </div>
+            </div>
+            <div id="supervisor-quick-actions" class="hidden flex-wrap gap-2">
+                <button onclick="autoFillTo14()" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Completar 14 Cupos (Demo)
+                </button>
+                <button onclick="switchMainTab('tournament')" class="px-3.5 py-2 rounded-xl pes-glow-btn text-white text-xs font-pes font-bold uppercase flex items-center gap-1.5 transition">
+                    <i data-lucide="swords" class="w-3.5 h-3.5"></i> Ir al Sorteo (14 Equipos)
+                </button>
+            </div>
+        </div>
+
+        <!-- Filtros rápidos por las 4 Ligas del 2006 -->
+        <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div onclick="setLeagueFilter('all')" class="cursor-pointer pes-panel hover:border-pes-accent/60 rounded-2xl p-3.5 transition">
+                <span class="text-[11px] font-bold uppercase text-pes-accent">Todos los Clubes</span>
+                <div class="flex items-baseline justify-between mt-1">
+                    <span id="stat-total" class="font-pes text-2xl font-bold text-white">0</span>
+                    <span class="text-[11px] text-slate-400">de 14 cupos</span>
+                </div>
+            </div>
+            <div onclick="setLeagueFilter('england')" class="cursor-pointer pes-panel hover:border-rose-400/60 rounded-2xl p-3.5 transition">
+                <span class="text-[11px] font-bold uppercase text-rose-400">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra '06</span>
+                <div class="flex items-baseline justify-between mt-1">
+                    <span id="stat-england" class="font-pes text-2xl font-bold text-white">0</span>
+                    <span class="text-[11px] text-slate-400">Premier</span>
+                </div>
+            </div>
+            <div onclick="setLeagueFilter('spain')" class="cursor-pointer pes-panel hover:border-amber-400/60 rounded-2xl p-3.5 transition">
+                <span class="text-[11px] font-bold uppercase text-amber-400">🇪🇸 España '06</span>
+                <div class="flex items-baseline justify-between mt-1">
+                    <span id="stat-spain" class="font-pes text-2xl font-bold text-white">0</span>
+                    <span class="text-[11px] text-slate-400">La Liga</span>
+                </div>
+            </div>
+            <div onclick="setLeagueFilter('italy')" class="cursor-pointer pes-panel hover:border-sky-400/60 rounded-2xl p-3.5 transition">
+                <span class="text-[11px] font-bold uppercase text-sky-400">🇮🇹 Italia '06</span>
+                <div class="flex items-baseline justify-between mt-1">
+                    <span id="stat-italy" class="font-pes text-2xl font-bold text-white">0</span>
+                    <span class="text-[11px] text-slate-400">Serie A</span>
+                </div>
+            </div>
+            <div onclick="setLeagueFilter('france')" class="col-span-2 sm:col-span-1 cursor-pointer pes-panel hover:border-indigo-400/60 rounded-2xl p-3.5 transition">
+                <span class="text-[11px] font-bold uppercase text-indigo-400">🇫🇷 Francia '06</span>
+                <div class="flex items-baseline justify-between mt-1">
+                    <span id="stat-france" class="font-pes text-2xl font-bold text-white">0</span>
+                    <span class="text-[11px] text-slate-400">Ligue 1</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Grid Principal: Formulario (Izquierda) + Lista de Participantes (Derecha) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- FORMULARIO DE INSCRIPCIÓN / SOLICITUD -->
+            <div id="registration-panel" class="lg:col-span-4 pes-panel rounded-2xl p-5 sm:p-6 lg:sticky lg:top-28">
+                <div class="flex items-center justify-between border-b border-pes-700/70 pb-3.5 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-pes-accent/20 border border-pes-accent/40 flex items-center justify-center text-pes-accent">
+                            <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 id="form-heading" class="font-pes text-lg font-bold uppercase text-white">Inscribir Jugador</h2>
+                            <p id="form-subheading" class="text-[11px] text-slate-400">Selecciona tu club de PES 6 (2006)</p>
+                        </div>
+                    </div>
+                    <button id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs text-amber-400 hover:underline">Cancelar</button>
+                </div>
+
+                <!-- Mensaje si las auto-solicitudes están cerradas por el Supervisor -->
+                <div id="closed-registration-notice" class="hidden py-8 text-center space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-pes-800 mx-auto flex items-center justify-center text-gold-400">
+                        <i data-lucide="lock" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-pes font-bold uppercase text-white">Inscripciones Cerradas</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        El Supervisor ha cerrado el registro abierto. Solo el Supervisor puede añadir o modificar equipos en este momento.
+                    </p>
+                </div>
+
+                <form id="registration-form" class="space-y-3.5">
+                    <input type="hidden" id="edit-id" value="">
+
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">Nombre del Amigo / Jugador *</label>
+                        <input type="text" id="player-name" required placeholder="Ej. Diego Ramírez"
+                            class="w-full px-3.5 py-2.5 bg-pes-950 border border-pes-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pes-accent">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">Apodo / Parsec / WhatsApp *</label>
+                        <input type="text" id="player-contact" required placeholder="Ej. Diegol_PES6"
+                            class="w-full px-3.5 py-2.5 bg-pes-950 border border-pes-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pes-accent">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">Liga Europea 2005/06 *</label>
+                        <select id="league-select" required
+                            class="w-full px-3.5 py-2.5 bg-pes-950 border border-pes-700 rounded-xl text-sm text-white focus:outline-none focus:border-pes-accent cursor-pointer">
+                            <option value="" disabled selected>Elige una liga del 2006...</option>
+                            <option value="england">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra - Premier League 2006</option>
+                            <option value="spain">🇪🇸 España - La Liga 2006</option>
+                            <option value="italy">🇮🇹 Italia - Serie A 2006</option>
+                            <option value="france">🇫🇷 Francia - Ligue 1 2006</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-300">Club PES 6 (Temporada 2006) *</label>
+                            <span id="team-count-badge" class="text-[11px] text-pes-cyan"></span>
+                        </div>
+                        <select id="team-select" required disabled
+                            class="w-full px-3.5 py-2.5 bg-pes-950 border border-pes-700 rounded-xl text-sm text-white disabled:opacity-50 focus:outline-none focus:border-pes-accent cursor-pointer">
+                            <option value="" disabled selected>Primero elige una liga...</option>
+                        </select>
+
+                        <!-- Ficha Técnica Estilo PES 6 -->
+                        <div id="team-preview-box" class="hidden mt-3 p-3 rounded-xl bg-pes-950 border border-pes-700/90 flex items-center gap-3">
+                            <div id="preview-crest" class="w-11 h-12 flex-shrink-0"></div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-1">
+                                    <p id="preview-team-name" class="text-sm font-bold text-white truncate"></p>
+                                    <span id="preview-team-stars" class="text-[11px] text-gold-400 tracking-tighter flex-shrink-0"></span>
+                                </div>
+                                <p id="preview-team-info" class="text-[11px] text-pes-cyan truncate mt-0.5"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Estado de inscripción (Solo visible para Supervisor) -->
+                    <div id="supervisor-status-field" class="hidden">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-gold-400 mb-1">Estado (Control Supervisor)</label>
+                        <select id="player-status" class="w-full px-3.5 py-2 bg-pes-950 border border-gold-500/40 rounded-xl text-sm text-white">
+                            <option value="confirmed">✅ Confirmado (Ocupa cupo en el torneo)</option>
+                            <option value="pending">⏳ Pendiente de aprobación</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" id="submit-btn"
+                        class="w-full py-3 px-4 rounded-xl pes-glow-btn text-white font-pes font-bold text-sm uppercase tracking-wider transition flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span id="submit-btn-text">Registrar en el Torneo</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- LISTA DE INSCRITOS -->
+            <div class="lg:col-span-8 space-y-4">
+                <!-- Buscador y Filtros -->
+                <div class="pes-panel rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-1.5" id="league-filters">
+                            <button type="button" data-league="all" onclick="setLeagueFilter('all')" class="filter-btn active px-3 py-1.5 rounded-xl text-xs font-bold bg-pes-accent text-white">Todos</button>
+                            <button type="button" data-league="england" onclick="setLeagueFilter('england')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-pes-800 text-slate-300 hover:bg-pes-700">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra</button>
+                            <button type="button" data-league="spain" onclick="setLeagueFilter('spain')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-pes-800 text-slate-300 hover:bg-pes-700">🇪🇸 España</button>
+                            <button type="button" data-league="italy" onclick="setLeagueFilter('italy')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-pes-800 text-slate-300 hover:bg-pes-700">🇮🇹 Italia</button>
+                            <button type="button" data-league="france" onclick="setLeagueFilter('france')" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-pes-800 text-slate-300 hover:bg-pes-700">🇫🇷 Francia</button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="exportToCSV()" class="px-3 py-1.5 rounded-xl bg-pes-800 hover:bg-pes-700 border border-pes-700 text-xs text-slate-200 flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-3.5 h-3.5 text-gold-400"></i> CSV
+                            </button>
+                            <button id="clear-all-btn" onclick="promptClearAll()" class="hidden px-3 py-1.5 rounded-xl bg-red-950/70 hover:bg-red-900 border border-red-800 text-xs text-red-300 flex items-center gap-1">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Vaciar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-input" placeholder="Busca tu nombre, apodo o equipo (ej. Adriano, Barcelona, Henry...)"
+                            class="w-full pl-10 pr-4 py-2.5 bg-pes-950 border border-pes-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pes-cyan">
+                    </div>
+                </div>
+
+                <!-- Contenedor de Tarjetas de Amigos Inscritos -->
+                <div id="registrations-container"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ======================================================================== -->
+    <!-- SECCIÓN 2: TORNEO PES 6 DE 14 EQUIPOS (2 GRUPOS DE 7 + PLAYOFFS)          -->
+    <!-- ======================================================================== -->
+    <section id="section-tournament" class="hidden flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Cabecera del Torneo y Controles de Sorteo (Supervisor) -->
+        <div class="pes-panel rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span id="tournament-format-badge" class="px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/40 text-[11px] font-bold uppercase">Formato Flexible (2 a 14 Equipos)</span>
+                    <span id="tournament-format-sub" class="text-xs text-slate-400">Mínimo 2 jugadores confirmados</span>
+                </div>
+                <h2 class="font-pes text-2xl font-bold uppercase text-white">Fase de Grupos y Eliminatorias PES 6</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Filtro rápido por amigo en el torneo -->
+                <div class="relative">
+                    <i data-lucide="user-search" class="w-4 h-4 text-pes-cyan absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="tournament-player-filter" oninput="renderTournamentView()" placeholder="Filtrar mis partidos..."
+                        class="pl-9 pr-3 py-2 bg-pes-950 border border-pes-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-pes-cyan">
+                </div>
+
+                <!-- Botones exclusivos Supervisor -->
+                <div id="tournament-supervisor-btns" class="hidden flex-wrap gap-2">
+                    <button onclick="startWithCurrentPlayers()" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 font-pes font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition">
+                        <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                        <span>Iniciar con los que hay</span>
+                    </button>
+                    <button onclick="generateDynamicTournament()" class="px-4 py-2 rounded-xl pes-glow-btn text-white font-pes font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition">
+                        <i data-lucide="shuffle" class="w-4 h-4"></i>
+                        <span id="draw-btn-label">Sortear Torneo</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estado si aún no se ha sorteado el torneo -->
+        <div id="tournament-empty-state" class="pes-panel rounded-2xl p-10 text-center space-y-4">
+            <div class="w-16 h-16 rounded-2xl bg-pes-800 border border-pes-700 mx-auto flex items-center justify-center text-gold-400">
+                <i data-lucide="trophy" class="w-8 h-8"></i>
+            </div>
+            <h3 class="font-pes text-xl font-bold uppercase text-white">El Torneo aún no ha comenzado</h3>
+            <p class="text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
+                Puedes jugar desde <strong>2 hasta 14 participantes</strong>. Cuando tengas al menos <strong>2 jugadores confirmados</strong> con sus clubes del 2006, el Supervisor podrá sortear los grupos y llaves automáticamente.
+            </p>
+            <div id="empty-tournament-supervisor-cta" class="hidden pt-2 flex flex-wrap justify-center gap-3">
+                <button onclick="switchMainTab('inscriptions')" class="px-4 py-2.5 rounded-xl bg-pes-800 hover:bg-pes-700 border border-pes-600 text-xs font-bold text-pes-cyan">
+                    1. Ir a Inscribir Jugadores (Mín. 2)
+                </button>
+                <button onclick="startWithCurrentPlayers()" class="px-5 py-2.5 rounded-xl pes-glow-btn text-white font-pes font-bold text-xs uppercase">
+                    2. Iniciar con Inscritos Actuales
+                </button>
+            </div>
+        </div>
+
+        <!-- Contenido Activo del Torneo (Tablas, Partidos y Bracket) -->
+        <div id="tournament-active-content" class="hidden space-y-8">
+
+            <!-- Banner del Campeón si ya se jugó la Final -->
+            <div id="champion-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-600/30 via-yellow-500/25 to-amber-600/30 border-2 border-gold-400 p-6 text-center shadow-2xl">
+                <span class="text-xs font-pes font-bold uppercase tracking-[0.25em] text-gold-400">🏆 Campeón Oficial Torneo PES 6 🏆</span>
+                <div id="champion-details" class="mt-2 flex flex-col sm:flex-row items-center justify-center gap-4"></div>
+            </div>
+
+            <!-- FASE DE GRUPOS: TABLAS DE POSICIONES (ADAPTABLE 1 O 2 GRUPOS) -->
+            <div id="groups-tables-wrapper" class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <!-- Grupo A (o Grupo Único) -->
+                <div id="card-group-a" class="pes-panel rounded-2xl overflow-hidden">
+                    <div class="bg-gradient-to-r from-pes-800 to-pes-900 px-5 py-3.5 border-b border-pes-700 flex items-center justify-between">
+                        <h3 id="title-group-a" class="font-pes text-lg font-bold uppercase text-white flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-md bg-pes-accent text-white text-xs flex items-center justify-center">A</span>
+                            Grupo A
+                        </h3>
+                        <span id="qualify-label-a" class="text-[11px] text-emerald-400 font-semibold">Clasifican a Eliminatorias</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-pes-950/90 text-slate-400 uppercase font-bold border-b border-pes-800">
+                                    <th class="py-2.5 px-3">#</th>
+                                    <th class="py-2.5 px-3">Jugador / Club '06</th>
+                                    <th class="py-2.5 px-2 text-center">PJ</th>
+                                    <th class="py-2.5 px-2 text-center">G</th>
+                                    <th class="py-2.5 px-2 text-center">E</th>
+                                    <th class="py-2.5 px-2 text-center">P</th>
+                                    <th class="py-2.5 px-2 text-center">DG</th>
+                                    <th class="py-2.5 px-3 text-center text-gold-400">PTS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="standings-group-a" class="divide-y divide-pes-800/60"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Grupo B (se oculta si es Grupo Único de 3 a 7 equipos) -->
+                <div id="card-group-b" class="pes-panel rounded-2xl overflow-hidden">
+                    <div class="bg-gradient-to-r from-pes-800 to-pes-900 px-5 py-3.5 border-b border-pes-700 flex items-center justify-between">
+                        <h3 id="title-group-b" class="font-pes text-lg font-bold uppercase text-white flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-md bg-pes-cyan text-pes-950 text-xs flex items-center justify-center">B</span>
+                            Grupo B
+                        </h3>
+                        <span id="qualify-label-b" class="text-[11px] text-emerald-400 font-semibold">Clasifican a Eliminatorias</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-pes-950/90 text-slate-400 uppercase font-bold border-b border-pes-800">
+                                    <th class="py-2.5 px-3">#</th>
+                                    <th class="py-2.5 px-3">Jugador / Club '06</th>
+                                    <th class="py-2.5 px-2 text-center">PJ</th>
+                                    <th class="py-2.5 px-2 text-center">G</th>
+                                    <th class="py-2.5 px-2 text-center">E</th>
+                                    <th class="py-2.5 px-2 text-center">P</th>
+                                    <th class="py-2.5 px-2 text-center">DG</th>
+                                    <th class="py-2.5 px-3 text-center text-gold-400">PTS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="standings-group-b" class="divide-y divide-pes-800/60"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FASE FINAL: ELIMINATORIA DIRECTA (ADAPTABLE: FINAL DIRECTA / SEMIS / CUARTOS) -->
+            <div class="pes-panel rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-pes-700/70 pb-4">
+                    <div>
+                        <h3 class="font-pes text-xl font-bold uppercase text-white flex items-center gap-2">
+                            <i data-lucide="git-merge" class="w-5 h-5 text-pes-accent"></i>
+                            <span id="knockout-section-title">Fase Eliminatoria</span>
+                        </h3>
+                        <p id="knockout-section-desc" class="text-xs text-slate-400">Los cruces eliminatorios se actualizan automáticamente según la tabla de posiciones.</p>
+                    </div>
+                    <button id="sync-knockout-btn" onclick="syncKnockoutFromGroups()" class="hidden px-3.5 py-2 rounded-xl bg-pes-800 hover:bg-pes-700 border border-gold-500/40 text-gold-400 text-xs font-bold flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Actualizar Clasificados
+                    </button>
+                </div>
+
+                <!-- Bracket Grid Dinámico -->
+                <div id="bracket-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                    <!-- Cuartos de Final -->
+                    <div id="col-qf" class="space-y-3">
+                        <h4 class="font-pes text-xs font-bold uppercase tracking-widest text-pes-cyan text-center">Cuartos de Final</h4>
+                        <div id="bracket-qf" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Semifinales -->
+                    <div id="col-sf" class="space-y-3">
+                        <h4 class="font-pes text-xs font-bold uppercase tracking-widest text-gold-400 text-center">Semifinales</h4>
+                        <div id="bracket-sf" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Gran Final -->
+                    <div id="col-final" class="space-y-3">
+                        <h4 class="font-pes text-xs font-bold uppercase tracking-widest text-pes-accent text-center">Gran Final PES 6</h4>
+                        <div id="bracket-final"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CALENDARIO DE PARTIDOS DE FASE DE GRUPOS -->
+            <div id="group-fixture-panel" class="pes-panel rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-pes-700/70 pb-4">
+                    <div>
+                        <h3 class="font-pes text-xl font-bold uppercase text-white">Fixture de Fase de Grupos</h3>
+                        <p class="text-xs text-slate-400">Todos contra todos. El Supervisor ingresa los goles de cada encuentro.</p>
+                    </div>
+                    <div id="fixture-group-filters" class="flex gap-2">
+                        <button onclick="setFixtureGroupFilter('all')" id="fix-btn-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-pes-accent text-white">Todos</button>
+                        <button onclick="setFixtureGroupFilter('A')" id="fix-btn-A" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-pes-800 text-slate-300">Grupo A</button>
+                        <button onclick="setFixtureGroupFilter('B')" id="fix-btn-B" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-pes-800 text-slate-300">Grupo B</button>
+                    </div>
+                </div>
+
+                <div id="group-matches-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-pes-800/80 bg-pes-950 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+            <p><strong class="text-white font-pes uppercase">Pro Evolution Soccer 6</strong> • Base de Datos Temporada 2005–2006 (80 Clubes)</p>
+            <p id="footer-sync-status" class="flex items-center gap-1.5 text-pes-cyan">
+                <span class="w-2 h-2 rounded-full bg-pes-cyan animate-pulse"></span>
+                Listo para compartir con amigos
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================================================
+        // CATÁLOGO COMPLETO TEMPORADA 2005/2006 CON VALORACIONES ESTILO PES 6
+        // ============================================================================
+        const LEAGUES_2006 = {
+            england: {
+                id: 'england',
+                name: 'Premier League 2006',
+                country: 'Inglaterra',
+                flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+                badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+                teams: [
+                    { id: 'eng-chelsea', name: 'Chelsea FC', abbr: 'CHE', primary: '#034694', secondary: '#FFFFFF', pattern: 'solid', stars: 5, star2006: 'Lampard, Drogba, Terry, Čech, Robben' },
+                    { id: 'eng-manutd', name: 'Manchester United', abbr: 'MUN', primary: '#DA291C', secondary: '#FBE122', pattern: 'solid', stars: 5, star2006: 'Rooney, Van Nistelrooy, C. Ronaldo, Giggs' },
+                    { id: 'eng-liverpool', name: 'Liverpool FC', abbr: 'LIV', primary: '#C8102E', secondary: '#00B2A9', pattern: 'solid', stars: 4.5, star2006: 'Steven Gerrard, Xabi Alonso, Reina, Crouch' },
+                    { id: 'eng-arsenal', name: 'Arsenal FC', abbr: 'ARS', primary: '#9C1C26', secondary: '#D4AF37', pattern: 'solid', stars: 5, star2006: 'Thierry Henry, Bergkamp, Pirès, Fàbregas' },
+                    { id: 'eng-tottenham', name: 'Tottenham Hotspur', abbr: 'TOT', primary: '#FFFFFF', secondary: '#132257', pattern: 'solid', stars: 4, star2006: 'Robbie Keane, Edgar Davids, Defoe, King' },
+                    { id: 'eng-blackburn', name: 'Blackburn Rovers', abbr: 'BLB', primary: '#009EE0', secondary: '#FFFFFF', pattern: 'halves', stars: 3.5, star2006: 'Craig Bellamy, Tugay, Brad Friedel' },
+                    { id: 'eng-newcastle', name: 'Newcastle United', abbr: 'NEW', primary: '#111111', secondary: '#FFFFFF', pattern: 'stripes', stars: 4, star2006: 'Alan Shearer, Michael Owen, Shay Given' },
+                    { id: 'eng-bolton', name: 'Bolton Wanderers', abbr: 'BOL', primary: '#FFFFFF', secondary: '#263C7E', pattern: 'solid', stars: 3.5, star2006: 'Jay-Jay Okocha, Iván Campo, Stelios' },
+                    { id: 'eng-westham', name: 'West Ham United', abbr: 'WHU', primary: '#7A263A', secondary: '#1BB1E7', pattern: 'solid', stars: 3.5, star2006: 'Dean Ashton, Benayoun, Teddy Sheringham' },
+                    { id: 'eng-wigan', name: 'Wigan Athletic', abbr: 'WIG', primary: '#0057B8', secondary: '#FFFFFF', pattern: 'stripes', stars: 3, star2006: 'Pascal Chimbonda, Henri Camara, Bullard' },
+                    { id: 'eng-everton', name: 'Everton FC', abbr: 'EVE', primary: '#003399', secondary: '#FFFFFF', pattern: 'solid', stars: 4, star2006: 'Tim Cahill, Mikel Arteta, Duncan Ferguson' },
+                    { id: 'eng-fulham', name: 'Fulham FC', abbr: 'FUL', primary: '#FFFFFF', secondary: '#000000', pattern: 'halves', stars: 3.5, star2006: 'Brian McBride, Boa Morte, Papa Bouba Diop' },
+                    { id: 'eng-charlton', name: 'Charlton Athletic', abbr: 'CHA', primary: '#D4021D', secondary: '#FFFFFF', pattern: 'solid', stars: 3, star2006: 'Darren Bent, Danny Murphy, Luke Young' },
+                    { id: 'eng-middlesbrough', name: 'Middlesbrough FC', abbr: 'MID', primary: '#E11B22', secondary: '#FFFFFF', pattern: 'sash', stars: 3.5, star2006: 'Mark Viduka, Hasselbaink, Mendieta' },
+                    { id: 'eng-mancity', name: 'Manchester City', abbr: 'MCI', primary: '#6CABDD', secondary: '#FFFFFF', pattern: 'solid', stars: 3.5, star2006: 'Joey Barton, Darius Vassell, Andy Cole' },
+                    { id: 'eng-astonvilla', name: 'Aston Villa', abbr: 'AVL', primary: '#670E36', secondary: '#95BFE5', pattern: 'solid', stars: 3.5, star2006: 'Milan Baroš, Gareth Barry, Juan Pablo Ángel' },
+                    { id: 'eng-portsmouth', name: 'Portsmouth FC', abbr: 'POR', primary: '#001489', secondary: '#FFFFFF', pattern: 'solid', stars: 3.5, star2006: 'Andrés D’Alessandro, Benjani, LuaLua' },
+                    { id: 'eng-birmingham', name: 'Birmingham City', abbr: 'BIR', primary: '#0000FF', secondary: '#FFFFFF', pattern: 'solid', stars: 3, star2006: 'Emile Heskey, Jermaine Pennant, Forsell' },
+                    { id: 'eng-westbrom', name: 'West Bromwich Albion', abbr: 'WBA', primary: '#122F67', secondary: '#FFFFFF', pattern: 'stripes', stars: 3, star2006: 'Nwankwo Kanu, Zoltan Gera, Kevin Campbell' },
+                    { id: 'eng-sunderland', name: 'Sunderland AFC', abbr: 'SUN', primary: '#EB172B', secondary: '#FFFFFF', pattern: 'stripes', stars: 3, star2006: 'Julio Arca, Anthony Le Tallec, Stead' }
+                ]
+            },
+            spain: {
+                id: 'spain',
+                name: 'La Liga 2006',
+                country: 'España',
+                flag: '🇪🇸',
+                badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+                teams: [
+                    { id: 'esp-barcelona', name: 'FC Barcelona', abbr: 'FCB', primary: '#A50044', secondary: '#004D98', pattern: 'stripes', stars: 5, star2006: 'Ronaldinho, Eto’o, Deco, Messi, Puyol' },
+                    { id: 'esp-realmadrid', name: 'Real Madrid', abbr: 'RMA', primary: '#FFFFFF', secondary: '#FEBE10', pattern: 'solid', stars: 5, star2006: 'Zidane, Ronaldo Nazário, Beckham, Raúl, Casillas' },
+                    { id: 'esp-valencia', name: 'Valencia CF', abbr: 'VAL', primary: '#FFFFFF', secondary: '#FF6600', pattern: 'solid', stars: 4.5, star2006: 'David Villa, Pablo Aimar, Vicente, Cañizares' },
+                    { id: 'esp-osasuna', name: 'CA Osasuna', abbr: 'OSA', primary: '#D91A21', secondary: '#0A2240', pattern: 'solid', stars: 3.5, star2006: 'Savo Milošević, Raúl García, Webó' },
+                    { id: 'esp-sevilla', name: 'Sevilla FC', abbr: 'SEV', primary: '#FFFFFF', secondary: '#D4021D', pattern: 'sash', stars: 4.5, star2006: 'Dani Alves, Luis Fabiano, Kanouté, Navas' },
+                    { id: 'esp-celta', name: 'RC Celta de Vigo', abbr: 'CEL', primary: '#8AC3EE', secondary: '#FFFFFF', pattern: 'solid', stars: 3.5, star2006: 'Fernando Baiano, Gustavo López, Silva' },
+                    { id: 'esp-villarreal', name: 'Villarreal CF', abbr: 'VIL', primary: '#FFE600', secondary: '#005187', pattern: 'solid', stars: 4.5, star2006: 'Juan Román Riquelme, Diego Forlán, Sorín' },
+                    { id: 'esp-deportivo', name: 'Deportivo La Coruña', abbr: 'DEP', primary: '#0055A5', secondary: '#FFFFFF', pattern: 'stripes', stars: 4, star2006: 'Juan Carlos Valerón, Diego Tristán, Andrade' },
+                    { id: 'esp-getafe', name: 'Getafe CF', abbr: 'GET', primary: '#005999', secondary: '#FFFFFF', pattern: 'solid', stars: 3.5, star2006: 'Mariano Pernía, Paunović, Gavilán' },
+                    { id: 'esp-atletico', name: 'Atlético de Madrid', abbr: 'ATM', primary: '#CB3524', secondary: '#FFFFFF', pattern: 'stripes', stars: 4.5, star2006: 'Fernando Torres, Maxi Rodríguez, Kežman' },
+                    { id: 'esp-zaragoza', name: 'Real Zaragoza', abbr: 'ZAR', primary: '#FFFFFF', secondary: '#0055A5', pattern: 'solid', stars: 4, star2006: 'Diego Milito, Gabriel Milito, Ewerthon' },
+                    { id: 'esp-athletic', name: 'Athletic Club', abbr: 'ATH', primary: '#EE2523', secondary: '#FFFFFF', pattern: 'stripes', stars: 3.5, star2006: 'Joseba Etxeberria, Yeste, Urzaiz' },
+                    { id: 'esp-mallorca', name: 'RCD Mallorca', abbr: 'MLL', primary: '#E20613', secondary: '#111111', pattern: 'solid', stars: 3.5, star2006: 'Juan Arango, Jonas Gutiérrez, Okubo' },
+                    { id: 'esp-betis', name: 'Real Betis', abbr: 'BET', primary: '#0BB363', secondary: '#FFFFFF', pattern: 'stripes', stars: 4, star2006: 'Joaquín Sánchez, Ricardo Oliveira, Edu' },
+                    { id: 'esp-espanyol', name: 'RCD Espanyol', abbr: 'ESP', primary: '#007FC8', secondary: '#FFFFFF', pattern: 'stripes', stars: 3.5, star2006: 'Raúl Tamudo, Iván de la Peña, Luis García' },
+                    { id: 'esp-realsociedad', name: 'Real Sociedad', abbr: 'RSO', primary: '#0067B1', secondary: '#FFFFFF', pattern: 'stripes', stars: 3.5, star2006: 'Nihat Kahveci, Xabi Prieto, Kovacevic' },
+                    { id: 'esp-racing', name: 'Racing de Santander', abbr: 'RAC', primary: '#009A44', secondary: '#FFFFFF', pattern: 'solid', stars: 3, star2006: 'Pedro Munitis, Ezequiel Garay, Antoñito' },
+                    { id: 'esp-alaves', name: 'Deportivo Alavés', abbr: 'ALA', primary: '#003DA5', secondary: '#FFFFFF', pattern: 'stripes', stars: 3, star2006: 'Nenê, John Aloisi, Bodipo' },
+                    { id: 'esp-cadiz', name: 'Cádiz CF', abbr: 'CAD', primary: '#FFDF00', secondary: '#004C99', pattern: 'solid', stars: 3, star2006: 'Lucas Lobos, Estoyanoff, Pavoni' },
+                    { id: 'esp-malaga', name: 'Málaga CF', abbr: 'MAL', primary: '#0073CF', secondary: '#FFFFFF', pattern: 'stripes', stars: 3, star2006: 'Salva Ballesta, Duda, Nacho' }
+                ]
+            },
+            italy: {
+                id: 'italy',
+                name: 'Serie A 2006',
+                country: 'Italia',
+                flag: '🇮🇹',
+                badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+                teams: [
+                    { id: 'ita-inter', name: 'Inter de Milán', abbr: 'INT', primary: '#010E80', secondary: '#000000', pattern: 'stripes', stars: 5, star2006: 'Adriano (99 Shot Power), Verón, Figo, Zanetti' },
+                    { id: 'ita-roma', name: 'AS Roma', abbr: 'ROM', primary: '#8E1F2F', secondary: '#F0BC42', pattern: 'solid', stars: 4.5, star2006: 'Francesco Totti, De Rossi, Mancini, Chivu' },
+                    { id: 'ita-milan', name: 'AC Milan', abbr: 'MIL', primary: '#FB090B', secondary: '#000000', pattern: 'stripes', stars: 5, star2006: 'Kaká, Shevchenko, Pirlo, Maldini, Nesta' },
+                    { id: 'ita-chievo', name: 'Chievo Verona', abbr: 'CHV', primary: '#FFDD00', secondary: '#003399', pattern: 'solid', stars: 3.5, star2006: 'Sergio Pellissier, Amauri, Semioli' },
+                    { id: 'ita-palermo', name: 'US Palermo', abbr: 'PAL', primary: '#F39EB6', secondary: '#111111', pattern: 'solid', stars: 4, star2006: 'Barzagli, Fabio Grosso, Caracciolo' },
+                    { id: 'ita-livorno', name: 'AS Livorno', abbr: 'LIV', primary: '#7B1826', secondary: '#FFFFFF', pattern: 'solid', stars: 3.5, star2006: 'Cristiano Lucarelli, Morrone, Amelia' },
+                    { id: 'ita-parma', name: 'Parma FC', abbr: 'PAR', primary: '#FFED00', secondary: '#003399', pattern: 'halves', stars: 3.5, star2006: 'Bernardo Corradi, Morfeo, Simplicio' },
+                    { id: 'ita-empoli', name: 'Empoli FC', abbr: 'EMP', primary: '#00579C', secondary: '#FFFFFF', pattern: 'solid', stars: 3, star2006: 'Francesco Tavano, Almirón, Vannucchi' },
+                    { id: 'ita-fiorentina', name: 'ACF Fiorentina', abbr: 'FIO', primary: '#482E92', secondary: '#FFFFFF', pattern: 'solid', stars: 4.5, star2006: 'Luca Toni (31 goles), Frey, Fiore, Bojinov' },
+                    { id: 'ita-ascoli', name: 'Ascoli Calcio', abbr: 'ASC', primary: '#111111', secondary: '#FFFFFF', pattern: 'stripes', stars: 3, star2006: 'Fabio Quagliarella, Foggia, Bjelanović' },
+                    { id: 'ita-udinese', name: 'Udinese Calcio', abbr: 'UDI', primary: '#FFFFFF', secondary: '#111111', pattern: 'stripes', stars: 4, star2006: 'Antonio Di Natale, Iaquinta, Muntari' },
+                    { id: 'ita-sampdoria', name: 'UC Sampdoria', abbr: 'SAM', primary: '#0055A5', secondary: '#E20613', pattern: 'sash', stars: 3.5, star2006: 'Francesco Flachi, Volpi, Diana' },
+                    { id: 'ita-reggina', name: 'Reggina Calcio', abbr: 'REG', primary: '#6E1324', secondary: '#FFFFFF', pattern: 'solid', stars: 3, star2006: 'Nicola Amoruso, Cozza, Paredes' },
+                    { id: 'ita-cagliari', name: 'Cagliari Calcio', abbr: 'CAG', primary: '#9E1B32', secondary: '#002350', pattern: 'halves', stars: 3.5, star2006: 'David Suazo, Mauro Esposito, Langella' },
+                    { id: 'ita-siena', name: 'AC Siena', abbr: 'SIE', primary: '#111111', secondary: '#FFFFFF', pattern: 'stripes', stars: 3, star2006: 'Enrico Chiesa, Bogdani, Tudor' },
+                    { id: 'ita-lazio', name: 'SS Lazio', abbr: 'LAZ', primary: '#87D8F7', secondary: '#FFFFFF', pattern: 'solid', stars: 4, star2006: 'Paolo Di Canio, Rocchi, Pandev, Peruzzi' },
+                    { id: 'ita-messina', name: 'FC Messina', abbr: 'MES', primary: '#FFCC00', secondary: '#D4001A', pattern: 'stripes', stars: 3, star2006: 'Arturo Di Napoli, Zampagna, Storari' },
+                    { id: 'ita-lecce', name: 'US Lecce', abbr: 'LEC', primary: '#FFED00', secondary: '#E20613', pattern: 'stripes', stars: 3, star2006: 'Mirko Vučinić, Ledesma, Konan' },
+                    { id: 'ita-treviso', name: 'Treviso FBC', abbr: 'TRE', primary: '#72B5E8', secondary: '#FFFFFF', pattern: 'solid', stars: 3, star2006: 'Marco Borriello, Reginaldo, Pinga' },
+                    { id: 'ita-juventus', name: 'Juventus FC', abbr: 'JUV', primary: '#111111', secondary: '#FFFFFF', pattern: 'stripes', stars: 5, star2006: 'Del Piero, Buffon, Nedvěd, Ibrahimović, Trezeguet' }
+                ]
+            },
+            france: {
+                id: 'france',
+                name: 'Ligue 1 2006',
+                country: 'Francia',
+                flag: '🇫🇷',
+                badgeColor: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+                teams: [
+                    { id: 'fra-lyon', name: 'Olympique de Lyon', abbr: 'OL', primary: '#FFFFFF', secondary: '#DA291C', pattern: 'sash', stars: 5, star2006: 'Juninho (99 Free Kick), Malouda, Benzema, Tiago' },
+                    { id: 'fra-bordeaux', name: 'Girondins de Burdeos', abbr: 'BOR', primary: '#001B44', secondary: '#FFFFFF', pattern: 'sash', stars: 4, star2006: 'Marouane Chamakh, Johan Micoud, Darcheville' },
+                    { id: 'fra-lille', name: 'Lille OSC', abbr: 'LIL', primary: '#E01E26', secondary: '#002654', pattern: 'solid', stars: 4, star2006: 'Odemwingie, Mathieu Bodmer, Keita' },
+                    { id: 'fra-lens', name: 'RC Lens', abbr: 'RCL', primary: '#FFCC00', secondary: '#E30613', pattern: 'stripes', stars: 3.5, star2006: 'Seydou Keita, Aruna Dindane, Cousin' },
+                    { id: 'fra-marseille', name: 'Olympique de Marsella', abbr: 'OM', primary: '#FFFFFF', secondary: '#009DDC', pattern: 'solid', stars: 4.5, star2006: 'Franck Ribéry, Mamadou Niang, Barthez' },
+                    { id: 'fra-auxerre', name: 'AJ Auxerre', abbr: 'AJA', primary: '#FFFFFF', secondary: '#0055A5', pattern: 'solid', stars: 3.5, star2006: 'Bacary Sagna, Luyindula, Pieroni' },
+                    { id: 'fra-rennes', name: 'Stade Rennais', abbr: 'REN', primary: '#E30613', secondary: '#111111', pattern: 'halves', stars: 3.5, star2006: 'Yoann Gourcuff, John Utaka, Frei' },
+                    { id: 'fra-nice', name: 'OGC Niza', abbr: 'NIC', primary: '#D4001A', secondary: '#111111', pattern: 'stripes', stars: 3.5, star2006: 'Bakari Koné, Hugo Lloris, Vahirua' },
+                    { id: 'fra-psg', name: 'Paris Saint-Germain', abbr: 'PSG', primary: '#004170', secondary: '#DA291C', pattern: 'stripes', stars: 4.5, star2006: 'Pauleta, Kalou, Rothen, Yepes' },
+                    { id: 'fra-monaco', name: 'AS Mónaco', abbr: 'ASM', primary: '#E30613', secondary: '#FFFFFF', pattern: 'sash', stars: 4, star2006: 'Chevantón, Christian Vieri, Kallon, Roma' },
+                    { id: 'fra-lemans', name: 'Le Mans UC 72', abbr: 'LEM', primary: '#D4001A', secondary: '#FFCC00', pattern: 'solid', stars: 3, star2006: 'Grafite, Daisuke Matsui, Romaric' },
+                    { id: 'fra-nancy', name: 'AS Nancy-Lorraine', abbr: 'NAN', primary: '#FFFFFF', secondary: '#E30613', pattern: 'solid', stars: 3, star2006: 'Pape Diakhaté, Youssouf Hadji, Kim' },
+                    { id: 'fra-saintetienne', name: 'AS Saint-Étienne', abbr: 'ASSE', primary: '#009A44', secondary: '#FFFFFF', pattern: 'solid', stars: 3.5, star2006: 'Pascal Feindouno, Gomis, Zokora' },
+                    { id: 'fra-nantes', name: 'FC Nantes', abbr: 'FCN', primary: '#FFED00', secondary: '#008C45', pattern: 'solid', stars: 3.5, star2006: 'Jérémy Toulalan, Diallo, Landreau' },
+                    { id: 'fra-sochaux', name: 'FC Sochaux', abbr: 'SOC', primary: '#FFCC00', secondary: '#002654', pattern: 'solid', stars: 3.5, star2006: 'Jérémy Ménez, Ilan, Miranda' },
+                    { id: 'fra-toulouse', name: 'Toulouse FC', abbr: 'TFC', primary: '#5B2C82', secondary: '#FFFFFF', pattern: 'stripes', stars: 3.5, star2006: 'Daniel Moreira, Emana, Elmander' },
+                    { id: 'fra-troyes', name: 'ESTAC Troyes', abbr: 'TRO', primary: '#0055A5', secondary: '#FFFFFF', pattern: 'solid', stars: 3, star2006: 'Blaise Matuidi, Grax, Nivet' },
+                    { id: 'fra-ajaccio', name: 'AC Ajaccio', abbr: 'ACA', primary: '#FFFFFF', secondary: '#E30613', pattern: 'stripes', stars: 3, star2006: 'Lucas Pereira, Rodrigo, Porato' },
+                    { id: 'fra-strasbourg', name: 'RC Estrasburgo', abbr: 'RCS', primary: '#0072BB', secondary: '#FFFFFF', pattern: 'solid', stars: 3, star2006: 'Amara Diané, Kevin Gameiro, Pagis' },
+                    { id: 'fra-metz', name: 'FC Metz', abbr: 'MET', primary: '#6E1324', secondary: '#FFFFFF', pattern: 'solid', stars: 3, star2006: 'Miralem Pjanić, Babacar Gueye, Obraniak' }
+                ]
+            }
+        };
+
+        // ============================================================================
+        // ESTADO DE LA APLICACIÓN (SUPERVISOR + AMIGOS + TORNEO 14 EQUIPOS)
+        // ============================================================================
+        const STORAGE_KEY = 'pes6_superliga_14_v2';
+        const SESSION_SUPERVISOR_KEY = 'pes6_is_supervisor_session';
+        const MAX_TOURNAMENT_TEAMS = 14;
+
+        let appState = {
+            tournamentName: 'Copa Amigos PES 6 • 14 Equipos',
+            supervisorPin: '2006',
+            allowFriendRequests: true,
+            registrations: [
+                { id: 'p-1', playerName: 'Carlos "El Mago"', contact: '@carlos_pes6', leagueId: 'spain', teamId: 'esp-barcelona', status: 'confirmed', createdAt: '2026-12-01T18:00:00Z' },
+                { id: 'p-2', playerName: 'Mateo Calcio', contact: '@mateo_inter', leagueId: 'italy', teamId: 'ita-inter', status: 'confirmed', createdAt: '2026-12-01T18:15:00Z' },
+                { id: 'p-3', playerName: 'Sebas Highbury', contact: '@sebas_th14', leagueId: 'england', teamId: 'eng-arsenal', status: 'confirmed', createdAt: '2026-12-01T18:30:00Z' },
+                { id: 'p-4', playerName: 'Andrés Gerland', contact: '@andres_ol', leagueId: 'france', teamId: 'fra-lyon', status: 'confirmed', createdAt: '2026-12-01T18:45:00Z' },
+                { id: 'p-5', playerName: 'Luis Rossonero', contact: '@luis_kaka22', leagueId: 'italy', teamId: 'ita-milan', status: 'confirmed', createdAt: '2026-12-01T19:00:00Z' },
+                { id: 'p-6', playerName: 'Jorge Stamford', contact: '@jorge_chelsea', leagueId: 'england', teamId: 'eng-chelsea', status: 'confirmed', createdAt: '2026-12-01T19:10:00Z' },
+                { id: 'p-7', playerName: 'Nico Galáctico', contact: '@nico_zizou', leagueId: 'spain', teamId: 'esp-realmadrid', status: 'pending', createdAt: '2026-12-01T19:25:00Z' }
+            ],
+            tournament: null // { groupA: [regId...], groupB: [regId...], groupMatches: [], knockouts: { qf: [], sf: [], final: null } }
+        };
+
+        let isSupervisor = false;
+        let currentMainTab = 'inscriptions';
+        let currentLeagueFilter = 'all';
+        let currentSearchQuery = '';
+        let fixtureGroupFilter = 'all';
+        let pendingConfirmCallback = null;
+
+        // ============================================================================
+        // GENERADOR DE ESCUDOS SVG ESTILO PES 6
+        // ============================================================================
+        function generateCrestSVG(team, sizeClass = 'w-11 h-12') {
+            if (!team) return '';
+            const uid = `crest-${team.id}-${Math.random().toString(36).substring(2, 7)}`;
+            let patternFill = '';
+
+            if (team.pattern === 'stripes') {
+                patternFill = `<pattern id="${uid}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="4" height="8" fill="${team.primary}"/><rect x="4" width="4" height="8" fill="${team.secondary}"/></pattern>`;
+            } else if (team.pattern === 'halves') {
+                patternFill = `<linearGradient id="${uid}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="50%" stop-color="${team.primary}"/><stop offset="50%" stop-color="${team.secondary}"/></linearGradient>`;
+            } else if (team.pattern === 'sash') {
+                patternFill = `<linearGradient id="${uid}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="38%" stop-color="${team.primary}"/><stop offset="38%" stop-color="${team.secondary}"/><stop offset="62%" stop-color="${team.secondary}"/><stop offset="62%" stop-color="${team.primary}"/></linearGradient>`;
+            } else {
+                patternFill = `<linearGradient id="${uid}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${team.primary}"/><stop offset="100%" stop-color="${team.primary}"/></linearGradient>`;
+            }
+
+            const isLightPrimary = ['#FFFFFF', '#FFE600', '#FFED00', '#FFDF00', '#FFDD00', '#FFCC00', '#87D8F7', '#8AC3EE'].includes(team.primary.toUpperCase());
+            const badgeBg = isLightPrimary ? '#040918' : '#ffffff';
+            const badgeText = isLightPrimary ? '#ffffff' : '#040918';
+
+            return `
+                <svg viewBox="0 0 48 54" class="${sizeClass} drop-shadow-md flex-shrink-0" xmlns="http://www.w3.org/2000/svg">
+                    <defs>${patternFill}</defs>
+                    <path d="M24 2 L44 9 V25 C44 38.5 35.5 47.5 24 52 C12.5 47.5 4 38.5 4 25 V9 L24 2 Z" fill="url(#${uid})" stroke="#f59e0b" stroke-width="2.5"/>
+                    <rect x="8" y="19" width="32" height="14" rx="4" fill="${badgeBg}" fill-opacity="0.94" stroke="#f59e0b" stroke-width="1"/>
+                    <text x="24" y="29" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="10.5" fill="${badgeText}" letter-spacing="0.5">${team.abbr}</text>
+                </svg>
+            `;
+        }
+
+        function renderStars(rating) {
+            const full = Math.floor(rating);
+            const half = rating % 1 !== 0;
+            return '★'.repeat(full) + (half ? '½' : '');
+        }
+
+        // ============================================================================
+        // INICIALIZACIÓN, CARGA DESDE URL COMPARTIDA (#torneo=...) Y LOCALSTORAGE
+        // ============================================================================
+        function initApp() {
+            // 1. Verificar si el enlace trae datos compartidos en el hash (#torneo=...)
+            const hash = window.location.hash;
+            let loadedFromUrl = false;
+            if (hash && hash.startsWith('#torneo=')) {
+                try {
+                    const encoded = hash.replace('#torneo=', '');
+                    const decodedJson = decodeURIComponent(escape(atob(encoded)));
+                    const sharedData = JSON.parse(decodedJson);
+                    if (sharedData && Array.isArray(sharedData.registrations)) {
+                        appState = {
+                            ...appState,
+                            ...sharedData
+                        };
+                        saveState();
+                        loadedFromUrl = true;
+                        // Limpiar hash para no sobrescribir futuras ediciones locales
+                        history.replaceState(null, '', window.location.pathname + window.location.search);
+                    }
+                } catch (e) {
+                    console.error('Error leyendo enlace compartido:', e);
+                }
+            }
+
+            // 2. Si no venía de URL, cargar de localStorage
+            if (!loadedFromUrl) {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        appState = { ...appState, ...JSON.parse(saved) };
+                    } else {
+                        saveState();
+                    }
+                } catch (e) {
+                    console.error('Error leyendo localStorage:', e);
+                }
+            }
+
+            // 3. Restaurar sesión de Supervisor si estaba abierta en esta pestaña
+            if (sessionStorage.getItem(SESSION_SUPERVISOR_KEY) === 'true') {
+                isSupervisor = true;
+            }
+
+            setupEventListeners();
+            applyRoleUI();
+            updateAllViews();
+
+            if (loadedFromUrl) {
+                showToast('¡Datos del Torneo PES 6 cargados desde el enlace compartido!', 'success');
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                showToast('Error al guardar localmente.', 'error');
+            }
+        }
+
+        function updateAllViews() {
+            document.getElementById('header-tournament-title').innerHTML = escapeHTML(appState.tournamentName);
+            updateQuotaAndStats();
+            renderRegistrations();
+            renderTournamentView();
+            lucide.createIcons();
+        }
+
+        // ============================================================================
+        // SISTEMA DE ROLES: SUPERVISOR VS AMIGOS
+        // ============================================================================
+        function toggleSupervisorAuth() {
+            if (isSupervisor) {
+                isSupervisor = false;
+                sessionStorage.removeItem(SESSION_SUPERVISOR_KEY);
+                resetForm();
+                applyRoleUI();
+                updateAllViews();
+                showToast('Has vuelto a la Vista Amigos (Solo lectura).', 'info');
+            } else {
+                document.getElementById('supervisor-pin-input').value = '';
+                const modal = document.getElementById('supervisor-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => document.getElementById('supervisor-pin-input').focus(), 100);
+            }
+        }
+
+        function closeSupervisorModal() {
+            const modal = document.getElementById('supervisor-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleSupervisorLogin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('supervisor-pin-input').value.trim();
+            if (pin === appState.supervisorPin) {
+                isSupervisor = true;
+                sessionStorage.setItem(SESSION_SUPERVISOR_KEY, 'true');
+                closeSupervisorModal();
+                applyRoleUI();
+                updateAllViews();
+                showToast('¡Modo Supervisor Activado! Tienes control total del torneo.', 'success');
+            } else {
+                showToast('PIN incorrecto. Verifica el código de seguridad del Supervisor.', 'error');
+            }
+        }
+
+        function applyRoleUI() {
+            const badge = document.getElementById('role-badge');
+            const authText = document.getElementById('desktop-auth-text');
+            const settingsBtn = document.getElementById('settings-header-btn');
+            const quickActions = document.getElementById('supervisor-quick-actions');
+            const clearBtn = document.getElementById('clear-all-btn');
+            const statusField = document.getElementById('supervisor-status-field');
+            const bannerTitle = document.getElementById('banner-title');
+            const bannerDesc = document.getElementById('banner-desc');
+            const banner = document.getElementById('role-banner');
+            const form = document.getElementById('registration-form');
+            const closedNotice = document.getElementById('closed-registration-notice');
+            const formHeading = document.getElementById('form-heading');
+            const submitBtnText = document.getElementById('submit-btn-text');
+            const tourneySupBtns = document.getElementById('tournament-supervisor-btns');
+            const emptyTourneyCta = document.getElementById('empty-tournament-supervisor-cta');
+            const syncKnockoutBtn = document.getElementById('sync-knockout-btn');
+
+            if (isSupervisor) {
+                if (badge) {
+                    badge.textContent = 'Modo Supervisor • Control Total';
+                    badge.className = 'px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-pes-accent/20 text-pes-accent border border-pes-accent/50 rounded-full';
+                }
+                if (authText) authText.textContent = 'Salir Supervisor';
+                if (settingsBtn) settingsBtn.classList.remove('hidden');
+                if (quickActions) {
+                    quickActions.classList.remove('hidden');
+                    quickActions.classList.add('flex');
+                }
+                if (clearBtn) clearBtn.classList.remove('hidden');
+                if (statusField) statusField.classList.remove('hidden');
+                if (bannerTitle) bannerTitle.textContent = 'Panel de Control del Supervisor';
+                if (bannerDesc) bannerDesc.textContent = 'Aprueba solicitudes, asigna clubes de 2006, ajusta los cupos (2 a 14) y gestiona el sorteo y los marcadores del torneo.';
+                if (banner) {
+                    banner.classList.remove('border-l-pes-cyan');
+                    banner.classList.add('border-l-pes-accent');
+                }
+                if (form) form.classList.remove('hidden');
+                if (closedNotice) closedNotice.classList.add('hidden');
+                if (!document.getElementById('edit-id')?.value) {
+                    if (formHeading) formHeading.textContent = 'Inscribir Jugador';
+                    if (submitBtnText) submitBtnText.textContent = 'Registrar en el Torneo';
+                }
+                if (tourneySupBtns) {
+                    tourneySupBtns.classList.remove('hidden');
+                    tourneySupBtns.classList.add('flex');
+                }
+                if (emptyTourneyCta) emptyTourneyCta.classList.remove('hidden');
+                if (syncKnockoutBtn) syncKnockoutBtn.classList.remove('hidden');
+            } else {
+                if (badge) {
+                    badge.textContent = 'Vista Amigos • Solo Lectura';
+                    badge.className = 'px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-pes-cyan/15 text-pes-cyan border border-pes-cyan/40 rounded-full';
+                }
+                if (authText) authText.textContent = 'Acceso Supervisor';
+                if (settingsBtn) settingsBtn.classList.add('hidden');
+                if (quickActions) {
+                    quickActions.classList.add('hidden');
+                    quickActions.classList.remove('flex');
+                }
+                if (clearBtn) clearBtn.classList.add('hidden');
+                if (statusField) statusField.classList.add('hidden');
+                if (bannerTitle) bannerTitle.textContent = 'Modo Amigos / Participantes';
+                if (bannerDesc) bannerDesc.textContent = 'Consulta los equipos elegidos por cada amigo para el torneo de PES 6. Puedes buscar tu apodo o enviar tu solicitud de equipo si está habilitado.';
+                if (banner) {
+                    banner.classList.remove('border-l-pes-accent');
+                    banner.classList.add('border-l-pes-cyan');
+                }
+                if (appState.allowFriendRequests) {
+                    if (form) form.classList.remove('hidden');
+                    if (closedNotice) closedNotice.classList.add('hidden');
+                    if (formHeading) formHeading.textContent = 'Solicitar Equipo';
+                    if (submitBtnText) submitBtnText.textContent = 'Enviar Solicitud';
+                } else {
+                    if (form) form.classList.add('hidden');
+                    if (closedNotice) closedNotice.classList.remove('hidden');
+                }
+                if (tourneySupBtns) {
+                    tourneySupBtns.classList.add('hidden');
+                    tourneySupBtns.classList.remove('flex');
+                }
+                if (emptyTourneyCta) emptyTourneyCta.classList.add('hidden');
+                if (syncKnockoutBtn) syncKnockoutBtn.classList.add('hidden');
+            }
+        }
+
+        function setupEventListeners() {
+            const loginForm = document.getElementById('supervisor-login-form');
+            if (loginForm) loginForm.addEventListener('submit', handleSupervisorLogin);
+
+            const regForm = document.getElementById('registration-form');
+            if (regForm) regForm.addEventListener('submit', handleRegistrationSubmit);
+
+            const leagueSelect = document.getElementById('league-select');
+            if (leagueSelect) {
+                leagueSelect.addEventListener('change', (e) => {
+                    populateTeamSelect(e.target.value, '');
+                });
+            }
+
+            const teamSelect = document.getElementById('team-select');
+            if (teamSelect) {
+                teamSelect.addEventListener('change', updateTeamPreview);
+            }
+
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    currentSearchQuery = e.target.value.trim().toLowerCase();
+                    renderRegistrations();
+                });
+            }
+
+            const modalCancel = document.getElementById('modal-cancel');
+            if (modalCancel) modalCancel.addEventListener('click', closeConfirmModal);
+
+            const modalConfirm = document.getElementById('modal-confirm');
+            if (modalConfirm) {
+                modalConfirm.addEventListener('click', () => {
+                    if (typeof pendingConfirmCallback === 'function') {
+                        pendingConfirmCallback();
+                    }
+                    closeConfirmModal();
+                });
+            }
+        }
+
+        function switchMainTab(tab) {
+            currentMainTab = tab;
+            const insSection = document.getElementById('section-inscriptions');
+            const tourSection = document.getElementById('section-tournament');
+            const insBtn = document.getElementById('tab-inscriptions-btn');
+            const tourBtn = document.getElementById('tab-tournament-btn');
+
+            if (tab === 'tournament') {
+                if (insSection) insSection.classList.add('hidden');
+                if (tourSection) tourSection.classList.remove('hidden');
+                if (tourBtn) tourBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-pes font-bold uppercase tracking-wide transition bg-pes-accent text-white shadow flex items-center gap-1.5';
+                if (insBtn) insBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-pes font-bold uppercase tracking-wide transition text-slate-300 hover:text-white';
+                renderTournamentView();
+            } else {
+                if (tourSection) tourSection.classList.add('hidden');
+                if (insSection) insSection.classList.remove('hidden');
+                if (insBtn) insBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-pes font-bold uppercase tracking-wide transition bg-pes-accent text-white shadow';
+                if (tourBtn) tourBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-pes font-bold uppercase tracking-wide transition text-slate-300 hover:text-white flex items-center gap-1.5';
+            }
+            lucide.createIcons();
+        }
+
+        function setLeagueFilter(league) {
+            currentLeagueFilter = league;
+            document.querySelectorAll('#league-filters .filter-btn').forEach(btn => {
+                const isActive = btn.dataset.league === league;
+                btn.className = isActive
+                    ? 'filter-btn active px-3 py-1.5 rounded-xl text-xs font-bold bg-pes-accent text-white'
+                    : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-pes-800 text-slate-300 hover:bg-pes-700';
+            });
+            renderRegistrations();
+        }
+
+        function populateTeamSelect(leagueId, selectedTeamId = '') {
+            const teamSelect = document.getElementById('team-select');
+            const badge = document.getElementById('team-count-badge');
+            if (!teamSelect) return;
+
+            const league = LEAGUES_2006[leagueId];
+            if (!league) {
+                teamSelect.innerHTML = '<option value="" disabled selected>Primero elige una liga...</option>';
+                teamSelect.disabled = true;
+                if (badge) badge.textContent = '';
+                updateTeamPreview();
+                return;
+            }
+
+            teamSelect.disabled = false;
+            if (badge) badge.textContent = `${league.teams.length} clubes '06`;
+            teamSelect.innerHTML = '<option value="" disabled selected>Selecciona un club...</option>' +
+                league.teams.map(t => `<option value="${t.id}" ${t.id === selectedTeamId ? 'selected' : ''}>${escapeHTML(t.name)} (${renderStars(t.stars)})</option>`).join('');
+            updateTeamPreview();
+        }
+
+        function updateTeamPreview() {
+            const leagueId = document.getElementById('league-select')?.value;
+            const teamId = document.getElementById('team-select')?.value;
+            const box = document.getElementById('team-preview-box');
+            if (!box) return;
+
+            const team = findTeamById(leagueId, teamId);
+            if (!team) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            box.classList.remove('hidden');
+            document.getElementById('preview-crest').innerHTML = generateCrestSVG(team, 'w-11 h-12');
+            document.getElementById('preview-team-name').textContent = team.name;
+            document.getElementById('preview-team-stars').textContent = renderStars(team.stars);
+            document.getElementById('preview-team-info').textContent = team.star2006;
+        }
+
+        function handleRegistrationSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-id').value.trim();
+            const playerName = document.getElementById('player-name').value.trim();
+            const contact = document.getElementById('player-contact').value.trim();
+            const leagueId = document.getElementById('league-select').value;
+            const teamId = document.getElementById('team-select').value;
+            const status = isSupervisor ? document.getElementById('player-status').value : 'pending';
+
+            if (!playerName || !contact || !leagueId || !teamId) {
+                showToast('Completa todos los campos obligatorios.', 'error');
+                return;
+            }
+
+            const confirmedCount = appState.registrations.filter(r => r.status === 'confirmed' && r.id !== editId).length;
+            if (status === 'confirmed' && confirmedCount >= MAX_TOURNAMENT_TEAMS) {
+                showToast(`Ya se alcanzó el límite de ${MAX_TOURNAMENT_TEAMS} equipos confirmados.`, 'error');
+                return;
+            }
+
+            if (editId) {
+                const idx = appState.registrations.findIndex(r => r.id === editId);
+                if (idx !== -1) {
+                    appState.registrations[idx] = {
+                        ...appState.registrations[idx],
+                        playerName,
+                        contact,
+                        leagueId,
+                        teamId,
+                        status: isSupervisor ? status : appState.registrations[idx].status
+                    };
+                    showToast('Inscripción actualizada correctamente.', 'success');
+                }
+            } else {
+                appState.registrations.push({
+                    id: `p-${Date.now()}`,
+                    playerName,
+                    contact,
+                    leagueId,
+                    teamId,
+                    status,
+                    createdAt: new Date().toISOString()
+                });
+                showToast(isSupervisor ? 'Jugador inscrito en el torneo.' : 'Solicitud enviada al Supervisor.', 'success');
+            }
+
+            saveState();
+            resetForm();
+            updateAllViews();
+        }
+
+        function resetForm() {
+            const form = document.getElementById('registration-form');
+            if (form) form.reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('cancel-edit-btn')?.classList.add('hidden');
+            populateTeamSelect('', '');
+            applyRoleUI();
+        }
+
+        function updateQuotaAndStats() {
+            const confirmed = appState.registrations.filter(r => r.status === 'confirmed');
+            const pending = appState.registrations.filter(r => r.status === 'pending');
+
+            const quotaText = document.getElementById('quota-text');
+            if (quotaText) {
+                quotaText.textContent = `${confirmed.length} / ${MAX_TOURNAMENT_TEAMS} Equipos Confirmados`;
+            }
+
+            const pendingBadge = document.getElementById('pending-badge');
+            if (pendingBadge) {
+                if (pending.length > 0) {
+                    pendingBadge.textContent = `${pending.length} pendientes de aprobar`;
+                    pendingBadge.classList.remove('hidden');
+                } else {
+                    pendingBadge.classList.add('hidden');
+                }
+            }
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = String(val);
+            };
+            setText('stat-total', confirmed.length);
+            setText('stat-england', confirmed.filter(r => r.leagueId === 'england').length);
+            setText('stat-spain', confirmed.filter(r => r.leagueId === 'spain').length);
+            setText('stat-italy', confirmed.filter(r => r.leagueId === 'italy').length);
+            setText('stat-france', confirmed.filter(r => r.leagueId === 'france').length);
+        }
+
+        function renderRegistrations() {
+            const container = document.getElementById('registrations-container');
+            if (!container) return;
+
+            const filtered = appState.registrations.filter(reg => {
+                if (!isSupervisor && reg.status !== 'confirmed') return false;
+                if (currentLeagueFilter !== 'all' && reg.leagueId !== currentLeagueFilter) return false;
+                if (currentSearchQuery) {
+                    const team = findTeamById(reg.leagueId, reg.teamId);
+                    const haystack = `${reg.playerName} ${reg.contact} ${team ? team.name : ''} ${team ? team.star2006 : ''}`.toLowerCase();
+                    if (!haystack.includes(currentSearchQuery)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="pes-panel rounded-2xl p-10 text-center space-y-2">
+                        <p class="font-pes text-lg font-bold uppercase text-white">No hay jugadores inscritos aún</p>
+                        <p class="text-xs text-slate-400">Usa el formulario para registrar a tus amigos con sus clubes de la temporada 2005/2006.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${filtered.map(reg => {
+                const team = findTeamById(reg.leagueId, reg.teamId);
+                const league = LEAGUES_2006[reg.leagueId];
+                const isConfirmed = reg.status === 'confirmed';
+
+                return `
+                    <div class="pes-panel rounded-2xl p-4 flex items-center justify-between gap-3 animate-card">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${team ? generateCrestSVG(team, 'w-11 h-12') : ''}
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="font-pes font-bold text-base text-white truncate">${escapeHTML(reg.playerName)}</h3>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${isConfirmed ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
+                                        ${isConfirmed ? 'Confirmado' : 'Pendiente'}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-400 truncate">${escapeHTML(reg.contact)} • <span class="text-pes-cyan font-semibold">${team ? escapeHTML(team.name) : ''}</span></p>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">${league ? `${league.flag} ${league.name}` : ''}</p>
+                            </div>
+                        </div>
+                        ${isSupervisor ? `
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                ${!isConfirmed ? `<button onclick="approveRegistration('${reg.id}')" class="p-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300" title="Aprobar"><i data-lucide="check" class="w-4 h-4"></i></button>` : ''}
+                                <button onclick="deleteRegistration('${reg.id}')" class="p-2 rounded-xl bg-red-950/70 hover:bg-red-900 text-red-300" title="Eliminar"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('')}</div>`;
+            lucide.createIcons();
+        }
+
+        function approveRegistration(id) {
+            const confirmedCount = appState.registrations.filter(r => r.status === 'confirmed').length;
+            if (confirmedCount >= MAX_TOURNAMENT_TEAMS) {
+                showToast(`Ya hay ${MAX_TOURNAMENT_TEAMS} equipos confirmados.`, 'error');
+                return;
+            }
+            const reg = findRegById(id);
+            if (reg) {
+                reg.status = 'confirmed';
+                saveState();
+                updateAllViews();
+                showToast(`${reg.playerName} confirmado en el torneo.`, 'success');
+            }
+        }
+
+        function deleteRegistration(id) {
+            const reg = findRegById(id);
+            if (!reg) return;
+            openConfirmModal(
+                'Eliminar Inscripción',
+                `¿Deseas eliminar a ${reg.playerName} del torneo?`,
+                () => {
+                    appState.registrations = appState.registrations.filter(r => r.id !== id);
+                    saveState();
+                    updateAllViews();
+                    showToast('Inscripción eliminada.', 'info');
+                }
+            );
+        }
+
+        function promptClearAll() {
+            openConfirmModal(
+                'Vaciar Inscripciones',
+                '¿Seguro que deseas borrar todas las inscripciones y reiniciar el torneo?',
+                () => {
+                    appState.registrations = [];
+                    appState.tournament = null;
+                    saveState();
+                    updateAllViews();
+                    showToast('Todas las inscripciones fueron eliminadas.', 'info');
+                }
+            );
+        }
+
+        function autoFillTo14() {
+            const samplePool = [
+                { playerName: 'Adriano Emperador', contact: '@adri_10', leagueId: 'italy', teamId: 'ita-inter' },
+                { playerName: 'Ronaldinho Gaucho', contact: '@dinho_10', leagueId: 'spain', teamId: 'esp-barcelona' },
+                { playerName: 'Thierry King', contact: '@henry_14', leagueId: 'england', teamId: 'eng-arsenal' },
+                { playerName: 'Juninho Pernambucano', contact: '@juni_8', leagueId: 'france', teamId: 'fra-lyon' },
+                { playerName: 'Kaká Balón de Oro', contact: '@kaka_22', leagueId: 'italy', teamId: 'ita-milan' },
+                { playerName: 'Frank Lampard', contact: '@lamps_8', leagueId: 'england', teamId: 'eng-chelsea' },
+                { playerName: 'Zinedine Zidane', contact: '@zizou_5', leagueId: 'spain', teamId: 'esp-realmadrid' },
+                { playerName: 'Franck Ribéry', contact: '@ribery_7', leagueId: 'france', teamId: 'fra-marseille' },
+                { playerName: 'Steven Gerrard', contact: '@stevie_8', leagueId: 'england', teamId: 'eng-liverpool' },
+                { playerName: 'David Villa', contact: '@guaje_7', leagueId: 'spain', teamId: 'esp-valencia' },
+                { playerName: 'Francesco Totti', contact: '@ilcapitano_10', leagueId: 'italy', teamId: 'ita-roma' },
+                { playerName: 'Pauleta Matador', contact: '@pauleta_9', leagueId: 'france', teamId: 'fra-psg' },
+                { playerName: 'Wayne Rooney', contact: '@rooney_8', leagueId: 'england', teamId: 'eng-manutd' },
+                { playerName: 'Pablo Aimar', contact: '@payaso_21', leagueId: 'spain', teamId: 'esp-valencia' }
+            ];
+
+            let added = 0;
+            for (const item of samplePool) {
+                const confirmedCount = appState.registrations.filter(r => r.status === 'confirmed').length;
+                if (confirmedCount >= MAX_TOURNAMENT_TEAMS) break;
+                appState.registrations.push({
+                    id: `p-${Date.now()}-${added}`,
+                    playerName: item.playerName,
+                    contact: item.contact,
+                    leagueId: item.leagueId,
+                    teamId: item.teamId,
+                    status: 'confirmed',
+                    createdAt: new Date().toISOString()
+                });
+                added++;
+            }
+            saveState();
+            updateAllViews();
+            showToast(`Se agregaron ${added} jugadores de prueba.`, 'success');
+        }
+
+        function generateTournamentDraw() {
+            const confirmed = appState.registrations.filter(r => r.status === 'confirmed');
+            if (confirmed.length < 2) {
+                showToast('Se necesitan al menos 2 jugadores confirmados para sortear.', 'error');
+                return;
+            }
+
+            const shuffled = [...confirmed].sort(() => Math.random() - 0.5);
+            const mid = Math.ceil(shuffled.length / 2);
+            const groupA = shuffled.slice(0, mid).map(r => r.id);
+            const groupB = shuffled.slice(mid).map(r => r.id);
+
+            const buildRoundRobin = (ids, groupName) => {
+                const matches = [];
+                for (let i = 0; i < ids.length; i++) {
+                    for (let j = i + 1; j < ids.length; j++) {
+                        matches.push({
+                            id: `m-${groupName}-${i}-${j}`,
+                            group: groupName,
+                            homeId: ids[i],
+                            awayId: ids[j],
+                            homeGoals: null,
+                            awayGoals: null
+                        });
+                    }
+                }
+                return matches;
+            };
+
+            appState.tournament = {
+                groupA,
+                groupB,
+                groupMatches: [
+                    ...buildRoundRobin(groupA, 'A'),
+                    ...buildRoundRobin(groupB, 'B')
+                ],
+                knockouts: {
+                    qf: [],
+                    sf: [],
+                    final: null
+                }
+            };
+
+            saveState();
+            updateAllViews();
+            showToast('¡Sorteo del torneo generado!', 'success');
+        }
+
+        function setFixtureGroupFilter(grp) {
+            fixtureGroupFilter = grp;
+            ['all', 'A', 'B'].forEach(g => {
+                const btn = document.getElementById(`fix-btn-${g}`);
+                if (!btn) return;
+                btn.className = g === grp
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-pes-accent text-white'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-pes-800 text-slate-300';
+            });
+            renderTournamentView();
+        }
+
+        function updateMatchScore(matchId, side, value) {
+            if (!isSupervisor || !appState.tournament) return;
+            const match = appState.tournament.groupMatches.find(m => m.id === matchId);
+            if (!match) return;
+
+            const parsed = value === '' ? null : Math.max(0, parseInt(value, 10));
+            if (side === 'home') {
+                match.homeGoals = Number.isNaN(parsed) ? null : parsed;
+            } else {
+                match.awayGoals = Number.isNaN(parsed) ? null : parsed;
+            }
+            saveState();
+            renderTournamentView();
+        }
+
+        function computeStandings(playerIds, matches) {
+            const table = {};
+            playerIds.forEach(id => {
+                table[id] = { id, pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0, dg: 0, pts: 0 };
+            });
+
+            matches.forEach(m => {
+                if (m.homeGoals === null || m.awayGoals === null) return;
+                if (!table[m.homeId] || !table[m.awayId]) return;
+
+                const h = table[m.homeId];
+                const a = table[m.awayId];
+                h.pj++; a.pj++;
+                h.gf += m.homeGoals; h.gc += m.awayGoals;
+                a.gf += m.awayGoals; a.gc += m.homeGoals;
+
+                if (m.homeGoals > m.awayGoals) {
+                    h.g++; h.pts += 3; a.p++;
+                } else if (m.homeGoals < m.awayGoals) {
+                    a.g++; a.pts += 3; h.p++;
+                } else {
+                    h.e++; a.e++; h.pts += 1; a.pts += 1;
+                }
+            });
+
+            return Object.values(table)
+                .map(row => ({ ...row, dg: row.gf - row.gc }))
+                .sort((x, y) => y.pts - x.pts || y.dg - x.dg || y.gf - x.gf);
+        }
+
+        function renderTournamentView() {
+            const emptyState = document.getElementById('tournament-empty-state');
+            const activeContent = document.getElementById('tournament-active-content');
+            if (!emptyState || !activeContent) return;
+
+            if (!appState.tournament) {
+                emptyState.classList.remove('hidden');
+                activeContent.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            activeContent.classList.remove('hidden');
+
+            const t = appState.tournament;
+            const standingsA = computeStandings(t.groupA, t.groupMatches.filter(m => m.group === 'A'));
+            const standingsB = computeStandings(t.groupB, t.groupMatches.filter(m => m.group === 'B'));
+
+            const renderRows = (rows) => rows.map((r, idx) => {
+                const reg = findRegById(r.id);
+                const team = reg ? findTeamById(reg.leagueId, reg.teamId) : null;
+                return `
+                    <tr class="${idx < 4 ? 'bg-emerald-950/20' : ''}">
+                        <td class="py-2.5 px-3 font-bold ${idx < 4 ? 'text-emerald-400' : 'text-slate-400'}">${idx + 1}</td>
+                        <td class="py-2.5 px-3">
+                            <div class="flex items-center gap-2">
+                                ${team ? generateCrestSVG(team, 'w-6 h-7') : ''}
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-white truncate">${reg ? escapeHTML(reg.playerName) : 'Jugador'}</p>
+                                    <p class="text-[10px] text-slate-400 truncate">${team ? escapeHTML(team.name) : ''}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-2.5 px-2 text-center">${r.pj}</td>
+                        <td class="py-2.5 px-2 text-center text-emerald-400">${r.g}</td>
+                        <td class="py-2.5 px-2 text-center text-slate-300">${r.e}</td>
+                        <td class="py-2.5 px-2 text-center text-rose-400">${r.p}</td>
+                        <td class="py-2.5 px-2 text-center">${r.dg > 0 ? `+${r.dg}` : r.dg}</td>
+                        <td class="py-2.5 px-3 text-center font-pes font-bold text-gold-400">${r.pts}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const tbodyA = document.getElementById('standings-group-a');
+            const tbodyB = document.getElementById('standings-group-b');
+            if (tbodyA) tbodyA.innerHTML = renderRows(standingsA);
+            if (tbodyB) tbodyB.innerHTML = renderRows(standingsB);
+
+            const playerFilter = (document.getElementById('tournament-player-filter')?.value || '').trim().toLowerCase();
+            const matchesContainer = document.getElementById('group-matches-list');
+            if (matchesContainer) {
+                const visibleMatches = t.groupMatches.filter(m => {
+                    if (fixtureGroupFilter !== 'all' && m.group !== fixtureGroupFilter) return false;
+                    if (playerFilter) {
+                        const hReg = findRegById(m.homeId);
+                        const aReg = findRegById(m.awayId);
+                        const hName = hReg ? hReg.playerName.toLowerCase() : '';
+                        const aName = aReg ? aReg.playerName.toLowerCase() : '';
+                        if (!hName.includes(playerFilter) && !aName.includes(playerFilter)) return false;
+                    }
+                    return true;
+                });
+
+                matchesContainer.innerHTML = visibleMatches.map(m => {
+                    const hReg = findRegById(m.homeId);
+                    const aReg = findRegById(m.awayId);
+                    const hTeam = hReg ? findTeamById(hReg.leagueId, hReg.teamId) : null;
+                    const aTeam = aReg ? findTeamById(aReg.leagueId, aReg.teamId) : null;
+                    const disabledAttr = isSupervisor ? '' : 'disabled';
+
+                    return `
+                        <div class="bg-pes-950/90 border border-pes-800 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                            <span class="px-1.5 py-0.5 rounded bg-pes-800 text-pes-cyan font-bold text-[10px]">G${m.group}</span>
+                            <div class="flex items-center gap-1.5 flex-1 min-w-0 justify-end text-right">
+                                <span class="truncate font-semibold text-white">${hReg ? escapeHTML(hReg.playerName) : 'Local'}</span>
+                                ${hTeam ? generateCrestSVG(hTeam, 'w-5 h-6') : ''}
+                            </div>
+                            <div class="flex items-center gap-1 flex-shrink-0">
+                                <input type="number" min="0" max="99" value="${m.homeGoals ?? ''}" ${disabledAttr}
+                                    onchange="updateMatchScore('${m.id}', 'home', this.value)"
+                                    class="w-10 h-8 text-center rounded-lg bg-pes-900 border border-pes-700 text-white font-bold focus:outline-none focus:border-pes-accent">
+                                <span class="text-slate-500 font-bold">:</span>
+                                <input type="number" min="0" max="99" value="${m.awayGoals ?? ''}" ${disabledAttr}
+                                    onchange="updateMatchScore('${m.id}', 'away', this.value)"
+                                    class="w-10 h-8 text-center rounded-lg bg-pes-900 border border-pes-700 text-white font-bold focus:outline-none focus:border-pes-accent">
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                                ${aTeam ? generateCrestSVG(aTeam, 'w-5 h-6') : ''}
+                                <span class="truncate font-semibold text-white">${aReg ? escapeHTML(aReg.playerName) : 'Visita'}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function syncKnockoutFromGroups() {
+            if (!appState.tournament) return;
+            const t = appState.tournament;
+            const sA = computeStandings(t.groupA, t.groupMatches.filter(m => m.group === 'A'));
+            const sB = computeStandings(t.groupB, t.groupMatches.filter(m => m.group === 'B'));
+
+            const qf = [];
+            if (sA[0] && sB[3]) qf.push({ id: 'qf-1', homeId: sA[0].id, awayId: sB[3].id });
+            if (sB[1] && sA[2]) qf.push({ id: 'qf-2', homeId: sB[1].id, awayId: sA[2].id });
+            if (sB[0] && sA[3]) qf.push({ id: 'qf-3', homeId: sB[0].id, awayId: sA[3].id });
+            if (sA[1] && sB[2]) qf.push({ id: 'qf-4', homeId: sA[1].id, awayId: sB[2].id });
+
+            t.knockouts.qf = qf;
+            saveState();
+            showToast('Cuartos de Final sincronizados con la tabla.', 'success');
+        }
+
+        function openShareModal() {
+            const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
+                tournamentName: appState.tournamentName,
+                allowFriendRequests: appState.allowFriendRequests,
+                registrations: appState.registrations,
+                tournament: appState.tournament
+            }))));
+            const baseUrl = window.location.href.split('#')[0];
+            document.getElementById('share-url-input').value = `${baseUrl}#torneo=${payload}`;
+            const modal = document.getElementById('share-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeShareModal() {
+            const modal = document.getElementById('share-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyShareUrl() {
+            const input = document.getElementById('share-url-input');
+            if (!input) return;
+            input.select();
+            document.execCommand('copy');
+            showToast('¡Enlace copiado al portapapeles!', 'success');
+        }
+
+        function openSettingsModal() {
+            if (!isSupervisor) return;
+            document.getElementById('setting-tournament-name').value = appState.tournamentName;
+            document.getElementById('setting-new-pin').value = '';
+            document.getElementById('setting-allow-friend-requests').checked = Boolean(appState.allowFriendRequests);
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveSupervisorSettings() {
+            if (!isSupervisor) return;
+            const nameVal = document.getElementById('setting-tournament-name').value.trim();
+            const newPin = document.getElementById('setting-new-pin').value.trim();
+            const allowReq = document.getElementById('setting-allow-friend-requests').checked;
+
+            if (nameVal) appState.tournamentName = nameVal;
+            if (newPin) appState.supervisorPin = newPin;
+            appState.allowFriendRequests = allowReq;
+
+            saveState();
+            closeSettingsModal();
+            applyRoleUI();
+            updateAllViews();
+            showToast('Configuración guardada.', 'success');
+        }
+
+        function exportToJSON() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'torneo-pes6-2006.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importFromJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.registrations)) {
+                        appState = { ...appState, ...parsed };
+                        saveState();
+                        updateAllViews();
+                        showToast('Archivo JSON importado correctamente.', 'success');
+                    }
+                } catch {
+                    showToast('El archivo JSON no es válido.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportToCSV() {
+            const headers = ['Jugador', 'Contacto', 'Liga', 'Club 2006', 'Estado'];
+            const rows = appState.registrations.map(r => {
+                const team = findTeamById(r.leagueId, r.teamId);
+                const league = LEAGUES_2006[r.leagueId];
+                return [
+                    `"${(r.playerName || '').replace(/"/g, '""')}"`,
+                    `"${(r.contact || '').replace(/"/g, '""')}"`,
+                    `"${league ? league.name : r.leagueId}"`,
+                    `"${team ? team.name : r.teamId}"`,
+                    `"${r.status}"`
+                ].join(',');
+            });
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'inscripciones-pes6-2006.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function findTeamById(leagueId, teamId) {
+            const league = LEAGUES_2006[leagueId];
+            if (!league) return null;
+            return league.teams.find(t => t.id === teamId) || null;
+        }
+
+        function findRegById(regId) {
+            if (!regId) return null;
+            return appState.registrations.find(r => r.id === regId) || null;
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmCallback = null;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+                error: 'bg-red-950/95 border-red-500/60 text-red-200',
+                info: 'bg-pes-900/95 border-pes-cyan/60 text-slate-100'
+            };
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs font-semibold flex items-center gap-2 transition ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
